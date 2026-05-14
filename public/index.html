@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Codex 使用统计</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Codex Usage Meter</p>
+          <h1>使用统计</h1>
+        </div>
+        <div class="top-actions">
+          <button class="ghost-button primary-button" id="backupButton">同步备份</button>
+          <button class="icon-button" id="refreshButton" title="刷新" aria-label="刷新">
+            <span aria-hidden="true">↻</span>
+          </button>
+          <button class="ghost-button" id="exportButton">导出 CSV</button>
+        </div>
+      </header>
+
+      <nav class="tabs" aria-label="视图">
+        <button class="tab active" data-panel="overview">概览</button>
+        <button class="tab" data-panel="sessions">会话</button>
+        <button class="tab" data-panel="import">导入</button>
+        <button class="tab" data-panel="pricing">价格</button>
+      </nav>
+
+      <section class="toolbar">
+        <label class="path-field">
+          <span>Codex 数据目录</span>
+          <input id="codexHomeInput" type="text" spellcheck="false" />
+        </label>
+        <div class="segmented" role="group" aria-label="时间范围">
+          <button class="segment active" data-range="all">全部</button>
+          <button class="segment" data-range="5h">5 小时</button>
+          <button class="segment" data-range="today">今天</button>
+          <button class="segment" data-range="7d">7 天</button>
+          <button class="segment" data-range="30d">30 天</button>
+        </div>
+        <label class="auto-refresh">
+          <input id="autoRefreshInput" type="checkbox" />
+          <span>30s</span>
+        </label>
+      </section>
+
+      <p class="status" id="statusLine">正在读取本机数据...</p>
+      <section class="backup-status-card" id="backupStatusCard">
+        <div class="backup-status-main">
+          <strong>备份状态</strong>
+          <p id="backupStatusText">还没有同步记录</p>
+        </div>
+        <div class="backup-status-meta">
+          <div class="backup-status-row">
+            <span>上次同步</span>
+            <strong id="backupLastSyncTime">-</strong>
+          </div>
+          <div class="backup-status-row">
+            <span>结果</span>
+            <strong id="backupLastSyncResult">未开始</strong>
+          </div>
+        </div>
+      </section>
+      <section class="backup-prompt hidden" id="backupPrompt">
+        <div>
+          <strong>今天还没同步备份</strong>
+          <p id="backupPromptText">建议先把本地 Codex 历史同步到私有仓库。</p>
+        </div>
+        <div class="prompt-actions">
+          <button class="ghost-button" id="backupDismissButton">稍后</button>
+          <button class="ghost-button primary-button" id="backupPromptAction">立即同步</button>
+        </div>
+      </section>
+
+      <section class="panel active" id="overviewPanel">
+        <div class="quota-grid" id="quotaGrid"></div>
+        <p class="quota-note" id="quotaNote"></p>
+        <div class="metric-grid" id="metricGrid"></div>
+        <div class="split-layout">
+          <section class="plain-section">
+            <div class="section-heading">
+              <h2>模型明细</h2>
+              <span id="modelCount"></span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>模型</th>
+                    <th>请求</th>
+                    <th>Token</th>
+                    <th>缓存</th>
+                    <th>API 等效</th>
+                    <th>Credits</th>
+                  </tr>
+                </thead>
+                <tbody id="modelTable"></tbody>
+              </table>
+            </div>
+          </section>
+          <section class="plain-section">
+            <div class="section-heading">
+              <h2>每日趋势</h2>
+              <span id="dayCount"></span>
+            </div>
+            <div class="chart" id="dailyChart"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="panel" id="sessionsPanel">
+        <div class="section-heading">
+          <h2>会话列表</h2>
+          <input id="sessionFilter" class="filter-input" type="search" placeholder="搜索路径、标题或模型" />
+        </div>
+        <div class="table-wrap wide">
+          <table>
+            <thead>
+              <tr>
+                <th>会话</th>
+                <th>模型</th>
+                <th>请求</th>
+                <th>Token</th>
+                <th>缓存</th>
+                <th>输出</th>
+                <th>API 等效</th>
+                <th>更新</th>
+              </tr>
+            </thead>
+            <tbody id="sessionTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" id="importPanel">
+        <div class="import-zone">
+          <div>
+            <h2>导入 JSONL</h2>
+            <p>Codex rollout JSONL / 云端导出</p>
+          </div>
+          <label class="file-button">
+            选择文件
+            <input id="importInput" type="file" accept=".jsonl,.json" multiple />
+          </label>
+          <label class="file-button secondary">
+            选择文件夹
+            <input id="importFolderInput" type="file" accept=".jsonl,.json" multiple webkitdirectory />
+          </label>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>文件</th>
+                <th>请求</th>
+                <th>Token</th>
+                <th>API 等效</th>
+                <th>Credits</th>
+              </tr>
+            </thead>
+            <tbody id="importTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" id="pricingPanel">
+        <div class="section-heading">
+          <h2>价格表</h2>
+          <span id="priceDate"></span>
+        </div>
+        <div class="price-grid" id="priceGrid"></div>
+      </section>
+    </main>
+
+    <dialog class="backup-dialog" id="backupDialog">
+      <form class="dialog-card" id="backupForm" method="dialog">
+        <div class="section-heading">
+          <h2>同步备份</h2>
+          <button class="icon-button small-icon-button" id="backupCloseButton" value="cancel" aria-label="关闭">×</button>
+        </div>
+        <label class="dialog-field">
+          <span>私有仓库目录</span>
+          <input id="backupRepoInput" type="text" spellcheck="false" />
+        </label>
+        <p class="dialog-note">会执行备份、commit，并推送到当前仓库的 `origin/main`。</p>
+        <div class="dialog-actions">
+          <button class="ghost-button" value="cancel">取消</button>
+          <button class="ghost-button primary-button" id="backupSubmitButton" value="default">开始同步</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
